@@ -2,7 +2,23 @@
 
 Unchatter is a macOS utility in development for reducing keyboard chatter, where a single press registers as two or more keystrokes.
 
-**Project status:** The desktop window displays the app version reported by Rust. Unchatter does not yet capture or filter keyboard events.
+**Early macOS preview.** Filtering is opt-in. Test with one key before configuring more.
+
+## Using Unchatter
+
+1. Open Unchatter and select **Open Accessibility settings**. Enable the app under Privacy & Security → Accessibility. Some macOS versions may require reopening the app.
+2. Select a key and choose **Add key**. Start at 40 ms. Raise the delay if chatter persists, or lower it if deliberate double letters disappear. **Edit** loads a key into the form. Choose **Update** to save.
+3. Check that the status says **Active**. Close the window to keep filtering in the background. Use the ⌨ menu to reopen settings, pause, resume or quit.
+
+Choose **Launch at login** only from an installed build at a stable path. Login launches run in the background. Pause and the blocked-press counter last until the app quits. Removing every key stops the listener.
+
+## Behavior and privacy
+
+- Each configured physical key has a 1–250 ms window starting at the last accepted release. A new press inside that interval is suppressed along with its matching release. Held-key auto-repeat is preserved for accepted presses.
+- Command, Control, Option and Fn shortcuts bypass filtering. Changing Shift state between presses also bypasses the delay.
+- Key labels use US keyboard positions. The same rules apply to all connected keyboards. Modifier keys themselves are unsupported.
+- macOS delivers system-wide key events to the native listener. It uses key codes, flags and event timestamps locally. Typed text and event histories are never stored. Only configured key codes and delays are written to `~/Library/Application Support/com.rusinovig.unchatter/settings.json`.
+- If the listener is interrupted, Unchatter retries automatically. If it remains disconnected, check Accessibility permissions. Pausing always lets input through.
 
 ## Run locally
 
@@ -21,9 +37,10 @@ The [Svelte 5 and TypeScript frontend](src/) uses Vite. [Tauri 2 and Rust](src-t
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Preview the interface in a browser without Rust |
+| `pnpm dev` | Preview the read-only interface in a browser without Rust |
 | `pnpm check` | Check Svelte components and TypeScript |
 | `pnpm tauri build --debug --no-bundle` | Build a debug executable with the frontend included |
+| `cargo test --manifest-path src-tauri/Cargo.toml` | Test filtering, pause behavior and local settings without capturing input |
 
 ## Acknowledgments
 
