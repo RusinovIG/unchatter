@@ -13,8 +13,11 @@
     "windows": [
       {
         "title": "Unchatter",
-        "width": 500,
-        "height": 340
+        "create": false,
+        "width": 580,
+        "minWidth": 480,
+        "height": 620,
+        "minHeight": 480
       }
     ],
     "security": {
