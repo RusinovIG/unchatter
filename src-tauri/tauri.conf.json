@@ -14,9 +14,9 @@
       {
         "title": "Unchatter",
         "create": false,
-        "width": 580,
+        "width": 720,
         "minWidth": 480,
-        "height": 620,
+        "height": 740,
         "minHeight": 480
       }
     ],

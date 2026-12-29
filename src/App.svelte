@@ -3,6 +3,7 @@
   import { invoke, isTauri } from "@tauri-apps/api/core";
   import { keys, names } from "./keys";
   import "./app.css";
+  import KeyPicker from "./KeyPicker.svelte";
 
   type Settings = { delays: Record<number, number> };
   type Status = { label: string; allowed: boolean; blocked: number; paused: boolean };
@@ -13,13 +14,14 @@
   let selected = $state(49);
   let delay = $state<number | undefined>(40);
   let login = $state<boolean>();
-  let ready = $state(false);
+  let ready = $state(!desktop);
   let busy = $state(false);
   let error = $state("");
   let connectionError = $state("");
   let configured = $derived(keys.filter((code) => delays[code] !== undefined));
 
   async function refresh() {
+    if (!desktop) return;
     try {
       status = await invoke<Status>("status");
       connectionError = "";
@@ -62,12 +64,15 @@
     delay = delays[code] ?? 40;
   }
 
+  const valid = $derived(
+    delay !== undefined && Number.isInteger(delay) && delay >= 1 && delay <= 250,
+  );
   function save(code: number, ms?: number) {
     const next = { ...delays };
     if (ms === undefined) delete next[code];
     else next[code] = ms;
     void run(async () => {
-      await invoke("save_settings", { settings: { delays: next } });
+      if (desktop) await invoke("save_settings", { settings: { delays: next } });
       delays = next;
       if (code === selected) selectKey(code);
     });
@@ -88,19 +93,17 @@
       <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8" />
     </svg>
     <h1>Unchatter</h1>
-    <span class="count">{status?.blocked ?? 0} blocked this session</span>
+    <div class="metric"><strong>{status?.blocked ?? 0}</strong> blocked this session</div>
   </header>
 
   {#if error || connectionError}
     <p role="alert">{error || connectionError}</p>
   {/if}
 
-  <section class="panel">
-    <div class="row">
-      <strong class={["status", { active: status?.label === "Active" }]}>
-        {desktop
-          ? (status?.label ?? "Connecting…")
-          : "Browser preview · open the desktop app to configure"}
+  <section class="panel summary">
+    <div class="between">
+      <strong role="status" class={["status", { active: status?.label === "Active" }]}>
+        {desktop ? (status?.label ?? "Connecting…") : "Browser preview · changes are temporary"}
       </strong>
       {#if status}
         <button
@@ -112,15 +115,10 @@
       {/if}
     </div>
     {#if status && !status.allowed}
-      <div class="access">
-        <p>
-          Allow Accessibility access so Unchatter can block duplicate presses. Typed text is never
-          saved.
-        </p>
-        <button class="primary" disabled={busy} onclick={() => run(() => invoke("request_access"))}>
-          Open Accessibility settings
-        </button>
-      </div>
+      <p>Allow Accessibility access to filter duplicate presses. Typed text is never saved.</p>
+      <button class="primary" disabled={busy} onclick={() => run(() => invoke("request_access"))}>
+        Open Accessibility settings
+      </button>
     {:else if status?.label === "Connecting…"}
       <p>
         Retrying the keyboard listener. If this persists, check Accessibility and reopen Unchatter.
@@ -128,62 +126,60 @@
     {/if}
   </section>
 
-  <h2>Key delays</h2>
-  <p>
-    Choose a physical key using US labels. Start at 40 ms and lower the delay if intentional repeats
-    disappear.
-  </p>
-  <section class="panel">
-    <form
-      onsubmit={(e) => {
-        e.preventDefault();
-        if (delay !== undefined) save(selected, delay);
-      }}
-    >
-      <label>
-        Key
-        <select
-          value={selected}
-          onchange={(e) => selectKey(Number(e.currentTarget.value))}
-          disabled={!ready || busy}
-        >
-          {#each keys as code (code)}
-            <option value={code}>{names[code]}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        Delay (ms)
+  <KeyPicker {selected} {delays} disabled={!ready || busy} select={selectKey} />
+  <form
+    class="panel"
+    onsubmit={(e) => {
+      e.preventDefault();
+      if (valid && ready && !busy && delays[selected] !== delay) save(selected, delay);
+    }}
+  >
+    <div class="between">
+      <h3><kbd>{names[selected]}</kbd> Repeat delay</h3>
+      <div class="number">
         <input
+          aria-label="Delay in milliseconds"
           type="number"
           min="1"
           max="250"
-          step="1"
           required
           bind:value={delay}
           disabled={!ready || busy}
-        />
-      </label>
-      <button class="primary" disabled={!ready || busy || delays[selected] === delay}>
+        /> ms
+      </div>
+    </div>
+    <input
+      type="range"
+      min="1"
+      max="250"
+      aria-label="Repeat delay"
+      value={delay ?? 40}
+      oninput={(e) => (delay = e.currentTarget.valueAsNumber)}
+      disabled={!ready || busy}
+    />
+    <div class="between actions">
+      <p>
+        {!valid
+          ? "Use a whole number from 1 to 250 ms."
+          : "Try 40 ms. Lower it if double letters disappear."}
+      </p>
+      {#if delays[selected]}
+        <button type="button" disabled={busy} onclick={() => save(selected)}>Remove</button>
+      {/if}
+      <button class="primary" disabled={!ready || busy || !valid || delays[selected] === delay}>
         {delays[selected] ? "Update" : "Add key"}
       </button>
-    </form>
-    {#each configured as code (code)}
-      <div class="row key">
-        <kbd>{names[code]}</kbd>
-        <span>{delays[code]} ms</span>
+    </div>
+  </form>
+  {#if configured.length}
+    <div class="chips">
+      {#each configured as code (code)}
         <button disabled={busy} aria-label={"Edit " + names[code]} onclick={() => selectKey(code)}>
-          Edit
+          {names[code]} · {delays[code]} ms
         </button>
-        <button disabled={busy} aria-label={"Remove " + names[code]} onclick={() => save(code)}>
-          Remove
-        </button>
-      </div>
-    {:else}
-      <p class="empty">Add a key to start filtering. All other keys pass through.</p>
-    {/each}
-  </section>
-
+      {/each}
+    </div>
+  {/if}
   <footer>
     <label class="row">
       <input

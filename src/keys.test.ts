@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { keys, names } from "./keys";
+import { keys, names, rows } from "./keys";
 
 test("the key picker covers exactly the physical codes accepted by Rust", () => {
   const supported = [...Array.from({ length: 52 }, (_, i) => i), 53, 117, 123, 124, 125, 126];
@@ -15,4 +15,9 @@ test("common keys use macOS physical positions", () => {
     "Delete",
     "Forward delete",
   ]);
+});
+
+test("the keyboard has every configurable key exactly once", () => {
+  const positions = rows.flat().filter((code) => typeof code === "number");
+  expect(positions.sort((a, b) => a - b)).toEqual([...keys].sort((a, b) => a - b));
 });
