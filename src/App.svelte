@@ -17,7 +17,7 @@
   let busy = $state(false);
   let error = $state("");
   let connectionError = $state("");
-  let configured = $derived(keys.filter(code => delays[code] !== undefined));
+  let configured = $derived(keys.filter((code) => delays[code] !== undefined));
 
   async function refresh() {
     try {
@@ -76,8 +76,14 @@
 
 <main>
   <header>
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.5" stroke-linecap="round">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    >
       <rect x="1.5" y="5" width="21" height="14" rx="3" />
       <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8" />
     </svg>
@@ -92,40 +98,71 @@
   <section class="panel">
     <div class="row">
       <strong class={["status", { active: status?.label === "Active" }]}>
-        {desktop ? status?.label ?? "Connecting…" : "Browser preview · open the desktop app to configure"}
+        {desktop
+          ? (status?.label ?? "Connecting…")
+          : "Browser preview · open the desktop app to configure"}
       </strong>
       {#if status}
-        <button disabled={busy || (!configured.length && !status.paused)}
-          onclick={() => run(() => invoke("toggle_pause"))}>
+        <button
+          disabled={busy || (!configured.length && !status.paused)}
+          onclick={() => run(() => invoke("toggle_pause"))}
+        >
           {status.paused ? "Resume" : "Pause"}
         </button>
       {/if}
     </div>
     {#if status && !status.allowed}
       <div class="access">
-        <p>Allow Accessibility access so Unchatter can block duplicate presses. Typed text is never saved.</p>
+        <p>
+          Allow Accessibility access so Unchatter can block duplicate presses. Typed text is never
+          saved.
+        </p>
         <button class="primary" disabled={busy} onclick={() => run(() => invoke("request_access"))}>
           Open Accessibility settings
         </button>
       </div>
     {:else if status?.label === "Connecting…"}
-      <p>Retrying the keyboard listener. If this persists, check Accessibility and reopen Unchatter.</p>
+      <p>
+        Retrying the keyboard listener. If this persists, check Accessibility and reopen Unchatter.
+      </p>
     {/if}
   </section>
 
   <h2>Key delays</h2>
-  <p>Choose a physical key using US labels. Start at 40 ms and lower the delay if intentional repeats disappear.</p>
+  <p>
+    Choose a physical key using US labels. Start at 40 ms and lower the delay if intentional repeats
+    disappear.
+  </p>
   <section class="panel">
-    <form onsubmit={(e) => { e.preventDefault(); if (delay !== undefined) save(selected, delay); }}>
-      <label>Key
-        <select value={selected} onchange={e => selectKey(Number(e.currentTarget.value))} disabled={!ready || busy}>
-          {#each keys as code}
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        if (delay !== undefined) save(selected, delay);
+      }}
+    >
+      <label>
+        Key
+        <select
+          value={selected}
+          onchange={(e) => selectKey(Number(e.currentTarget.value))}
+          disabled={!ready || busy}
+        >
+          {#each keys as code (code)}
             <option value={code}>{names[code]}</option>
           {/each}
         </select>
       </label>
-      <label>Delay (ms)
-        <input type="number" min="1" max="250" step="1" required bind:value={delay} disabled={!ready || busy}/>
+      <label>
+        Delay (ms)
+        <input
+          type="number"
+          min="1"
+          max="250"
+          step="1"
+          required
+          bind:value={delay}
+          disabled={!ready || busy}
+        />
       </label>
       <button class="primary" disabled={!ready || busy || delays[selected] === delay}>
         {delays[selected] ? "Update" : "Add key"}
@@ -135,8 +172,12 @@
       <div class="row key">
         <kbd>{names[code]}</kbd>
         <span>{delays[code]} ms</span>
-        <button disabled={busy} aria-label={'Edit ' + names[code]} onclick={() => selectKey(code)}>Edit</button>
-        <button disabled={busy} aria-label={'Remove ' + names[code]} onclick={() => save(code)}>Remove</button>
+        <button disabled={busy} aria-label={"Edit " + names[code]} onclick={() => selectKey(code)}>
+          Edit
+        </button>
+        <button disabled={busy} aria-label={"Remove " + names[code]} onclick={() => save(code)}>
+          Remove
+        </button>
       </div>
     {:else}
       <p class="empty">Add a key to start filtering. All other keys pass through.</p>
@@ -145,12 +186,18 @@
 
   <footer>
     <label class="row">
-      <input type="checkbox" checked={login ?? false} disabled={login === undefined || busy}
-        onchange={e => {
+      <input
+        type="checkbox"
+        checked={login ?? false}
+        disabled={login === undefined || busy}
+        onchange={(e) => {
           const enabled = e.currentTarget.checked;
           e.currentTarget.checked = !enabled;
-          void run(async () => { login = await invoke<boolean>("launch_at_login", { enabled }); });
-        }}/>
+          void run(async () => {
+            login = await invoke<boolean>("launch_at_login", { enabled });
+          });
+        }}
+      />
       Launch at login
     </label>
     <p>Closing this window keeps Unchatter in the ⌨ menu bar menu.</p>

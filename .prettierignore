@@ -1,0 +1,9 @@
+dist
+node_modules
+coverage
+pnpm-lock.yaml
+src-tauri/target
+src-tauri/gen
+
+.vscode
+*.md
