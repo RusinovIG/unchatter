@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3
+        with:
+          node-version-file: .nvmrc
+          cache: true
+          require-lockfile: true
+      - name: Load the repository Rust toolchain
+        run: rustup show active-toolchain
+      - name: Check frontend and run component tests
+        run: pnpm check:web
+      - name: Check Rust and run native tests
+        run: pnpm check:rust
+      - name: Build desktop executable
+        run: pnpm tauri build --debug --no-bundle

@@ -6,37 +6,148 @@
   --blue: light-dark(#3454cd, #9cb2ff);
   background: light-dark(#f4f6fa, #17191f);
   color: light-dark(#1a2337, #f3f5fc);
-  font: 14px/1.45 system-ui, sans-serif;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
   accent-color: var(--blue);
 }
-body, h1, h2, p { margin: 0; }
-main { max-width: 620px; margin: auto; padding: 26px; }
-header, .row, form { display: flex; align-items: center; gap: 10px; }
-header { margin-bottom: 20px; }
-svg { width: 32px; color: var(--blue); }
-h1 { font-size: 22px; letter-spacing: -.6px; }
-h2 { font-size: 16px; margin: 22px 0 4px; }
-p, .count { color: var(--muted); font-size: 13px; }
-.count { margin-left: auto; font-variant-numeric: tabular-nums; }
-.panel { padding: 16px; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; margin-top: 12px; }
-.status, .key span { flex: 1; }
-.status::before { content: ""; display: inline-block; background: #9299ac; width: 9px; height: 9px; border-radius: 50%; margin-right: 9px; }
-.active::before { background: #19ad79; }
-.access p { margin: 8px 0 12px; }
-form { align-items: end; }
-form label { display: grid; flex: 1; gap: 5px; font-size: 12px; font-weight: 600; min-width: 0; }
-button, select, input[type=number] {
-  box-sizing: border-box; height: 34px; padding: 0 10px; font: 14px system-ui;
-  color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+body,
+h1,
+h2,
+p {
+  margin: 0;
 }
-select, input[type=number] { width: 100%; }
-button { cursor: pointer; font-weight: 500; }
-button:hover:enabled { border-color: var(--blue); }
-button:disabled, input:disabled, select:disabled { opacity: .55; cursor: default; }
-.primary { background: #3454cd; border-color: transparent; color: white; }
-.primary:hover:enabled { background: #2543b1; }
-.key, .empty { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 14px; }
-kbd { border: 1px solid var(--line); border-bottom-width: 2px; padding: 4px 10px; min-width: 15px; text-align: center; border-radius: 6px; }
-footer { margin-top: 20px; }
-footer p { margin-top: 6px; }
-[role=alert] { color: light-dark(#ac3218, #ffae99); overflow-wrap: anywhere; }
+main {
+  max-width: 620px;
+  margin: auto;
+  padding: 26px;
+}
+header,
+.row,
+form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  margin-bottom: 20px;
+}
+svg {
+  width: 32px;
+  color: var(--blue);
+}
+h1 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+h2 {
+  font-size: 16px;
+  margin: 22px 0 4px;
+}
+p,
+.count {
+  color: var(--muted);
+  font-size: 13px;
+}
+.count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 14px;
+  margin-top: 12px;
+}
+.status,
+.key span {
+  flex: 1;
+}
+.status::before {
+  content: "";
+  display: inline-block;
+  background: #9299ac;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 9px;
+}
+.active::before {
+  background: #19ad79;
+}
+.access p {
+  margin: 8px 0 12px;
+}
+form {
+  align-items: end;
+}
+form label {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+}
+button,
+select,
+input[type="number"] {
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 10px;
+  font: 14px system-ui;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+select,
+input[type="number"] {
+  width: 100%;
+}
+button {
+  cursor: pointer;
+  font-weight: 500;
+}
+button:hover:enabled {
+  border-color: var(--blue);
+}
+button:disabled,
+input:disabled,
+select:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  background: #3454cd;
+  border-color: transparent;
+  color: white;
+}
+.primary:hover:enabled {
+  background: #2543b1;
+}
+.key,
+.empty {
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+kbd {
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  padding: 4px 10px;
+  min-width: 15px;
+  text-align: center;
+  border-radius: 6px;
+}
+footer {
+  margin-top: 20px;
+}
+footer p {
+  margin-top: 6px;
+}
+[role="alert"] {
+  color: light-dark(#ac3218, #ffae99);
+  overflow-wrap: anywhere;
+}
