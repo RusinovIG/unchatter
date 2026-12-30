@@ -1,14 +1,22 @@
 # Unchatter
 
-Unchatter is a macOS utility in development for reducing keyboard chatter, where a single press registers as two or more keystrokes.
+Unchatter filters accidental double presses on macOS. Pick the keys that chatter and set a separate delay for each one.
 
-**Early macOS preview.** Filtering is opt-in. Test with one key before configuring more.
+**Early preview.** Filtering is opt-in. The first builds are ad hoc signed and have no Apple notarization.
+
+[Installation guide](docs/install.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Development](CONTRIBUTING.md) · [Release testing](RELEASING.md)
+
+| Keyboard view | Searchable list |
+| --- | --- |
+| ![Space and E configured in the light keyboard view](docs/images/keyboard.png) | ![Searching for Delete in the dark list view](docs/images/search.png) |
+
+*Browser preview with example settings. Only the desktop app filters keyboard input.*
 
 ## Using Unchatter
 
 1. Open Unchatter and select **Open Accessibility settings**. Enable the app under Privacy & Security → Accessibility. Some macOS versions may require reopening the app.
 2. Click a key on the keyboard or search for it in **List**, then choose **Add key**. Start at 40 ms. Raise the delay if chatter persists, or lower it if deliberate double letters disappear. To edit a saved delay, select the key or its shortcut below the editor. Adjust the slider or enter a value, then choose **Update** or **Remove**.
-3. Check that the status says **Active**. Close the window to keep filtering in the background. Use the ⌨ menu to reopen settings, pause, resume or quit.
+3. Check that the status says **Active**. Close the window to keep filtering in the background. Use the keyboard icon in the menu bar to reopen settings, pause, resume or quit.
 
 Choose **Launch at login** only from an installed build at a stable path. Login launches run in the background. Pause and the blocked-press counter last until the app quits. Removing every key stops the listener.
 
@@ -25,7 +33,7 @@ Choose **Launch at login** only from an installed build at a stable path. Login 
 Install the Xcode Command Line Tools, Rust, Node.js 26 and pnpm. From the project directory, run
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm tauri dev
 ```
 
