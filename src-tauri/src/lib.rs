@@ -110,7 +110,7 @@ fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
         ],
     )?;
     TrayIconBuilder::new()
-        .title("⌨")
+        .icon_templated(tauri::include_image!("icons/tray.png"))
         .menu(&menu)
         .tooltip("Unchatter")
         .on_menu_event(|app, event| match event.id.as_ref() {

@@ -196,6 +196,6 @@
       />
       Launch at login
     </label>
-    <p>Closing this window keeps Unchatter in the ⌨ menu bar menu.</p>
+    <p>Reopen settings from the keyboard icon in the menu bar.</p>
   </footer>
 </main>
