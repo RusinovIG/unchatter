@@ -7,7 +7,7 @@ Unchatter is a macOS utility in development for reducing keyboard chatter, where
 ## Using Unchatter
 
 1. Open Unchatter and select **Open Accessibility settings**. Enable the app under Privacy & Security → Accessibility. Some macOS versions may require reopening the app.
-2. Select a key and choose **Add key**. Start at 40 ms. Raise the delay if chatter persists, or lower it if deliberate double letters disappear. **Edit** loads a key into the form. Choose **Update** to save.
+2. Click a key on the keyboard or search for it in **List**, then choose **Add key**. Start at 40 ms. Raise the delay if chatter persists, or lower it if deliberate double letters disappear. To edit a saved delay, select the key or its shortcut below the editor. Adjust the slider or enter a value, then choose **Update** or **Remove**.
 3. Check that the status says **Active**. Close the window to keep filtering in the background. Use the ⌨ menu to reopen settings, pause, resume or quit.
 
 Choose **Launch at login** only from an installed build at a stable path. Login launches run in the background. Pause and the blocked-press counter last until the app quits. Removing every key stops the listener.
@@ -37,7 +37,7 @@ The [Svelte 5 and TypeScript frontend](src/) uses Vite. [Tauri 2 and Rust](src-t
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Preview the read-only interface in a browser without Rust |
+| `pnpm dev` | Try key settings in the browser without Rust. Preview changes are temporary. |
 | `pnpm check` | Check Svelte components and TypeScript |
 | `pnpm tauri build --debug --no-bundle` | Build a debug executable with the frontend included |
 | `cargo test --manifest-path src-tauri/Cargo.toml` | Test filtering, pause behavior and local settings without capturing input |

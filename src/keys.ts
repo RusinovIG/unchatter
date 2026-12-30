@@ -66,3 +66,24 @@ export const names: Record<number, string> = {
 export const keys = Object.keys(names)
   .map(Number)
   .sort((a, b) => names[a].localeCompare(names[b], "en"));
+
+// Compact US layout. The bottom row includes the extra supported positions.
+export const rows: (number | string)[][] = [
+  [50, 18, 19, 20, 21, 23, 22, 26, 28, 25, 29, 27, 24, 51],
+  [48, 12, 13, 14, 15, 17, 16, 32, 34, 31, 35, 33, 30, 42],
+  ["caps", 0, 1, 2, 3, 5, 4, 38, 40, 37, 41, 39, 36],
+  ["shift", 6, 7, 8, 9, 11, 45, 46, 43, 47, 44, "shift"],
+  [53, 10, 117, 49, 123, 126, 125, 124],
+];
+export const legends: Record<number, string> = {
+  10: "§",
+  36: "↩",
+  48: "⇥",
+  51: "⌫",
+  53: "esc",
+  117: "⌦",
+  123: "←",
+  124: "→",
+  125: "↓",
+  126: "↑",
+};
