@@ -81,17 +81,7 @@
 
 <main>
   <header>
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.5"
-      stroke-linecap="round"
-    >
-      <rect x="1.5" y="5" width="21" height="14" rx="3" />
-      <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8" />
-    </svg>
+    <img src="/unchatter.svg" width="42" height="42" alt="" />
     <h1>Unchatter</h1>
     <div class="metric"><strong>{status?.blocked ?? 0}</strong> blocked this session</div>
   </header>
