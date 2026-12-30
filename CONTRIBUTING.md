@@ -1,6 +1,6 @@
 # Developing Unchatter
 
-Use macOS with Xcode Command Line Tools, Node 26 (see `.nvmrc`), pnpm 12.29.0 and stable Rust with Clippy and rustfmt.
+Use macOS with Xcode Command Line Tools, the Node version in `.nvmrc` and the pnpm version in the `packageManager` field of `package.json`. Rustup reads `rust-toolchain.toml` automatically. If you use Homebrew instead, make sure your Rust installation includes Clippy and rustfmt.
 
 1. Run `pnpm install --frozen-lockfile` and `pnpm run prepare` to enable the repository's pre-commit hook.
 2. Run `pnpm tauri dev` for the desktop app or `pnpm dev` for a browser preview.
