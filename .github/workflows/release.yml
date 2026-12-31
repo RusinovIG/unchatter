@@ -75,5 +75,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --draft "${flags[@]}" --generate-notes \
             --title "Unchatter $GITHUB_REF_NAME" \
-            --notes "Universal macOS build. Ad hoc signed only. No Developer ID or Apple notarization. Gatekeeper may block opening it." \
+            --notes "Download the .dmg for Apple Silicon and Intel Macs. [Installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/install.md)" \
             ./*.dmg SHA256SUMS.txt
