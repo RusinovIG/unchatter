@@ -135,3 +135,33 @@ test("calibration only measures the selected key and never saves automatically",
   expect(screen.getByText("Add key")).toBeTruthy();
   expect(invoke).not.toHaveBeenCalled();
 });
+
+test("checking for updates waits for approval to install the offered version", async () => {
+  vi.mocked(isTauri).mockReturnValue(true);
+  const updates = {
+    current: "0.1.0",
+    enabled: true,
+    automatic: true,
+    busy: false,
+    message: "",
+    available: "",
+  };
+  vi.mocked(invoke).mockImplementation(async (command, args) => {
+    if (command === "get_settings") return { delays: {} };
+    if (command === "check_updates") updates.available = "0.2.0";
+    if (command === "automatic_updates") updates.automatic = (args as { enabled: boolean }).enabled;
+    if (command === "status")
+      return { allowed: true, paused: false, label: "Active", blocked: 0, updates: { ...updates } };
+    return false;
+  });
+  render(App);
+  const toggle = await screen.findByLabelText(/Check automatically/);
+  await waitFor(() => expect(toggle.hasAttribute("disabled")).toBe(false));
+  await fireEvent.click(toggle);
+  await waitFor(() => expect((toggle as HTMLInputElement).checked).toBe(false));
+  await click("Check for updates");
+  await screen.findByText("Version 0.2.0 available");
+  expect(invoke).not.toHaveBeenCalledWith("install_update", expect.anything());
+  await click("Install and restart");
+  expect(invoke).toHaveBeenCalledWith("install_update", { version: "0.2.0" });
+});

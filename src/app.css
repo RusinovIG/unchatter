@@ -301,3 +301,11 @@ footer p {
 .statistics th:first-child {
   text-align: left;
 }
+.updates {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+.updates .between {
+  flex-wrap: wrap;
+}

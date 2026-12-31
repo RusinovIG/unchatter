@@ -21,6 +21,9 @@ ditto "$app" "$stage/Unchatter.app"
 # Ad hoc signing only. No Apple Developer ID or notarization.
 codesign --force --sign - "$stage/Unchatter.app"
 codesign --verify --deep --strict "$stage/Unchatter.app"
+if [[ "${PACKAGE_UPDATE:-0}" == 1 ]]; then
+  COPYFILE_DISABLE=1 tar -czf "$out/Unchatter.app.tar.gz" -C "$stage" Unchatter.app
+fi
 ln -s /Applications "$stage/Applications"
 name="Unchatter_${APP_VERSION:-$version}_${arch}.dmg"
 hdiutil create -volname Unchatter -srcfolder "$stage" -format UDZO "$out/$name"

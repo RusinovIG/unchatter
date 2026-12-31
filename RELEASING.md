@@ -4,7 +4,7 @@ The **Package macOS** workflow builds one DMG for Apple Silicon and Intel. It ru
 
 ## Try a build without publishing
 
-Once the workflow is on main, open **Actions → Package macOS → Run workflow**, select main and run it. Under **Artifacts**, download **Unchatter-macOS**. Unzip the download, then run `shasum -a 256 -c SHA256SUMS.txt` from the extracted directory.
+Open **Actions → Package macOS → Run workflow**, select main and run it. Under **Artifacts**, download **Unchatter-macOS**. Unzip the download, then run `shasum -a 256 -c SHA256SUMS.txt` from the extracted directory.
 
 No tag or GitHub Release is created. The artifact expires after one day. To remove it sooner, use the trash icon beside the artifact on the workflow run. People with read access to a public repository can download artifacts while available.
 
@@ -14,21 +14,44 @@ A tag is publicly visible immediately, even when the release is a draft. Use a d
 
 ```sh
 git fetch origin main
-git tag v0.1.0-test.1 origin/main
-git push origin refs/tags/v0.1.0-test.1
+git tag v0.1.0-test.2 origin/main
+git push origin refs/tags/v0.1.0-test.2
 ```
 
-Wait for the workflow, then inspect the draft under **Releases**. Download and verify both assets before deciding whether to publish. The workflow never publishes automatically.
+Wait for the workflow, then inspect the draft under **Releases**. Download all assets into one directory and run `shasum -a 256 -c SHA256SUMS.txt`. Leave test drafts unpublished. The workflow never publishes automatically.
 
 ### Clean up that test
 
 Delete the test draft or release under **Releases**, then remove its tag under **Tags** if still present. Alternatively, with an authenticated GitHub CLI:
 
 ```sh
-gh release delete v0.1.0-test.1 --cleanup-tag --repo RusinovIG/unchatter
+gh release delete v0.1.0-test.2 --cleanup-tag --repo RusinovIG/unchatter
 ```
 
-If you created the local tag above, remove it too with `git tag -d v0.1.0-test.1`. If packaging failed before creating a draft, remove just the test tag via **Tags**. The workflow artifact has its own one-day retention. Deleting a release cannot recall copies already downloaded.
+If you created the local tag above, remove it too with `git tag -d v0.1.0-test.2`. If packaging failed before creating a draft, remove just the test tag via **Tags**. The workflow artifact has its own one-day retention. Deleting a release cannot recall copies already downloaded.
+
+## Configure signed updates once
+
+Generate a password-protected key outside the repository on a trusted Mac. Back up the key and password securely. Losing the key prevents updates to installed copies.
+
+```sh
+mkdir -p ~/.tauri
+pnpm tauri signer generate -w ~/.tauri/unchatter.key
+```
+
+Under **Settings → Secrets and variables → Actions**, add the following values. Copy the file contents, without paths or extra quotes.
+
+| Type | Name | Value |
+| --- | --- | --- |
+| Variable | `UNCHATTER_UPDATE_PUBLIC_KEY` | Contents of `~/.tauri/unchatter.key.pub` |
+| Secret | `TAURI_SIGNING_PRIVATE_KEY` | Contents of `~/.tauri/unchatter.key` |
+| Secret | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Key password |
+
+Protect release tags and restrict who can push them. The workflow supplies private credentials only to the signing step for non-test tags. A missing or mismatched key stops those releases before drafting. Pull request packaging and test tags use disposable keys. Manual workflow builds omit the updater archive.
+
+The universal archive contains the same signed app as the DMG. The workflow binds the signature to the tag version, verifies it against the public key and creates `latest.json` for both architectures. Tauri checks the signed version and package before installation. This key is independent of Apple code signing.
+
+To test a real upgrade, install an earlier updater-enabled alpha in Applications. Publish a newer approved alpha and choose **Check for updates**. Confirm that installation requires a click, that the app restarts on the new version, and that rules, Accessibility access and launch at login still work. Test offline behavior and a disabled automatic check. Older builds without the updater need a one-time manual installation.
 
 ## Prepare a public build
 

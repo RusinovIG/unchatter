@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/release.yml"
       - "scripts/package-macos.sh"
+      - "src-tauri/examples/update_manifest.rs"
 
 permissions:
   contents: read
@@ -17,6 +18,7 @@ jobs:
     timeout-minutes: 60
     env:
       HUSKY: "0"
+      UNCHATTER_UPDATE_PUBLIC_KEY: ${{ vars.UNCHATTER_UPDATE_PUBLIC_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,14 +40,39 @@ jobs:
             exit 1
           fi
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Require an update key for public releases
+        if: github.event_name == 'push' && !contains(github.ref_name, '-test.')
+        run: test -n "$UNCHATTER_UPDATE_PUBLIC_KEY"
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: pnpm verify
       - name: Build universal app and verify disk image
         env:
           REQUIRE_UNIVERSAL: "1"
+          PACKAGE_UPDATE: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
         run: |
           pnpm tauri build --target universal-apple-darwin --bundles app --config "{\"version\":\"$APP_VERSION\"}"
           scripts/package-macos.sh src-tauri/target/universal-apple-darwin/release/bundle/macos/Unchatter.app packages
+      - name: Sign release archive
+        if: github.event_name == 'push' && !contains(github.ref_name, '-test.')
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          test -n "$TAURI_SIGNING_PRIVATE_KEY"
+          pnpm tauri signer sign --app-version "$APP_VERSION" packages/Unchatter.app.tar.gz
+      - name: Exercise signing with disposable keys
+        if: github.event_name == 'pull_request' || contains(github.ref_name, '-test.') && github.event_name == 'push'
+        run: |
+          pnpm tauri signer generate --ci -w "$RUNNER_TEMP/test.key" > /dev/null
+          pnpm tauri signer sign -f "$RUNNER_TEMP/test.key" -p "" --app-version "$APP_VERSION" packages/Unchatter.app.tar.gz
+          echo "UNCHATTER_UPDATE_PUBLIC_KEY=$(cat "$RUNNER_TEMP/test.key.pub")" >> "$GITHUB_ENV"
+      - name: Verify signature and generate update manifest
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          cargo run --locked --manifest-path src-tauri/Cargo.toml --example update_manifest -- packages
+          cd packages
+          shasum -a 256 Unchatter.app.tar.gz Unchatter.app.tar.gz.sig latest.json >> SHA256SUMS.txt
+          shasum -a 256 -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
@@ -76,4 +103,4 @@ jobs:
             --verify-tag --draft "${flags[@]}" --generate-notes \
             --title "Unchatter $GITHUB_REF_NAME" \
             --notes "Download the .dmg for Apple Silicon and Intel Macs. [Installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/install.md)" \
-            ./*.dmg SHA256SUMS.txt
+            ./*.dmg SHA256SUMS.txt Unchatter.app.tar.gz Unchatter.app.tar.gz.sig latest.json

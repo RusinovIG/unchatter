@@ -1,6 +1,7 @@
 mod filter;
 mod listener;
 mod settings;
+mod updates;
 
 use listener::{Listener, permission};
 use settings::Settings;
@@ -27,16 +28,18 @@ struct Status {
     allowed: bool,
     paused: bool,
     remaining: Option<u64>,
+    updates: updates::View,
     blocked: u64,
     stats: Option<std::collections::BTreeMap<u16, filter::Counts>>,
     label: &'static str,
 }
 
 #[tauri::command]
-fn status(state: State<AppState>) -> Status {
+fn status(state: State<AppState>, updates: State<updates::Updates>) -> Status {
     let l = &state.listener;
     let allowed = permission(false);
     Status {
+        updates: updates.view(),
         allowed,
         remaining: l.remaining(),
         paused: l.paused(),
@@ -104,6 +107,12 @@ fn show_settings(app: &AppHandle) -> tauri::Result<()> {
 }
 
 fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
+    let update = MenuItem::with_id(app, "updates", "Check for updates…", false, None::<&str>)?;
+    updates::start(
+        app,
+        app.path().app_config_dir()?.join("automatic-updates-off"),
+        update.clone(),
+    );
     let summary = MenuItem::new(app, "Unchatter", false, None::<&str>)?;
     let pause = MenuItem::with_id(app, "pause", "Pause filtering", true, None::<&str>)?;
     let timed = [5, 15, 60].map(|m| {
@@ -127,6 +136,7 @@ fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
             &fifteen?,
             &hour?,
             &settings,
+            &update,
             &PredefinedMenuItem::separator(app)?,
             &quit,
         ],
@@ -144,6 +154,13 @@ fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
                 if let Ok(m) = id[6..].parse() {
                     let _ = app.state::<AppState>().listener.set_pause(Some(m));
                 }
+            }
+            "updates" => {
+                let _ = show_settings(app);
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let _ = updates::check_updates(app).await;
+                });
             }
             "settings" => {
                 if let Err(e) = show_settings(app) {
@@ -189,7 +206,15 @@ pub fn run() {
                 .arg("--background")
                 .build(),
         )
+        .plugin(
+            tauri_plugin_updater::Builder::new()
+                .pubkey(updates::KEY.trim())
+                .build(),
+        )
         .invoke_handler(tauri::generate_handler![
+            updates::automatic_updates,
+            updates::check_updates,
+            updates::install_update,
             status,
             request_access,
             collect_stats,

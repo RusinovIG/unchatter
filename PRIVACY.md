@@ -18,6 +18,10 @@ Calibration measures only the selected physical key in the focused test field. T
 
 The desktop app has no analytics, account, cloud sync or automatic crash reporting. It does not transmit your keyboard data or settings. GitHub hosts the source, downloads and issue tracker. Anything you post to a public issue is public. Omit private text and identifying details from reports and screenshots.
 
+## Software updates
+
+Updater-enabled builds contact GitHub at launch and every 24 hours while running. GitHub receives normal network request information such as your IP address. Version selection happens on your Mac. Checks do not send keys, statistics or typed text. Downloads require your approval. Turn off automatic checks in settings to check manually. The app remembers that choice with an `automatic-updates-off` file next to the key settings.
+
 ## Stop filtering and remove data
 
 Pause from the keyboard menu to let all keys through. Quit Unchatter to end the process. Revoke its permission under **System Settings → Privacy & Security → Accessibility**. To erase saved key rules, remove each key in the app or delete the settings file above while Unchatter is closed.
