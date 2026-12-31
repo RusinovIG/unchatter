@@ -3,6 +3,7 @@
   import { invoke, isTauri } from "@tauri-apps/api/core";
   import { keys, names } from "./keys";
   import "./app.css";
+  import Calibration from "./Calibration.svelte";
   import KeyPicker from "./KeyPicker.svelte";
 
   type Settings = { delays: Record<number, number> };
@@ -18,6 +19,7 @@
   const desktop = isTauri();
   let status = $state<Status>();
   let delays = $state<Settings["delays"]>({});
+  let calibrating = $state(false);
   let selected = $state(49);
   let delay = $state<number | undefined>(40);
   let minutes = $state<number | null>(null);
@@ -75,6 +77,7 @@
   });
 
   function selectKey(code: number) {
+    calibrating = false;
     selected = code;
     delay = delays[code] ?? 40;
   }
@@ -149,6 +152,19 @@
   </section>
 
   <KeyPicker {selected} {delays} disabled={!ready || busy} select={selectKey} />
+  {#if calibrating}
+    {#key status?.paused}
+      <Calibration
+        code={selected}
+        filtered={desktop && !!delays[selected] && !status?.paused}
+        apply={(ms) => {
+          delay = ms;
+          calibrating = false;
+        }}
+        close={() => (calibrating = false)}
+      />
+    {/key}
+  {/if}
   <form
     class="panel"
     onsubmit={(e) => {
@@ -158,6 +174,14 @@
   >
     <div class="between">
       <h3><kbd>{names[selected]}</kbd> Repeat delay</h3>
+      <button
+        type="button"
+        disabled={!ready || busy}
+        aria-expanded={calibrating}
+        onclick={() => (calibrating = !calibrating)}
+      >
+        Calibrate
+      </button>
       <div class="number">
         <input
           aria-label="Delay in milliseconds"

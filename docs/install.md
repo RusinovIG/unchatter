@@ -14,6 +14,10 @@ Unchatter needs Accessibility access to detect and block accidental repeats whil
 
 If accidental repeats still get through, increase the delay. If double letters disappear from words like “coffee”, decrease it.
 
+## Find a delay with calibration
+
+Select a key and choose **Calibrate**. For a key already being filtered, pause filtering first. Click the test field, tap once per second at least 12 times, then choose **Test double taps** and type five quick pairs. Leave a second between pairs. If a suggestion appears, select it and review the delay before clicking **Add key** or **Update**. Resume filtering if you paused it.
+
 ## Using the menu bar
 
 Pause for 5, 15 or 60 minutes from settings or the menu bar, or pause until you resume. Sleep counts toward the timer. Quitting clears any pause.
