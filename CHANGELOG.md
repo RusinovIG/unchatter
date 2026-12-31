@@ -10,5 +10,4 @@
 ### Known limitations
 
 - Labels follow US physical positions. All connected keyboards share the same rules. Modifier keys cannot be configured.
-- A long delay can suppress intentional repeats. Begin with one key and test in a disposable document.
-- Preview disk images use ad hoc signing. Apple has not notarized these builds and macOS may block them. Real-world testing on Intel and Apple Silicon is still in progress.
+- If intentional double letters disappear, lower the delay for that key.

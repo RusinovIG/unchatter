@@ -1,19 +1,18 @@
-# Install the macOS preview
+# Install Unchatter on macOS
 
-Unchatter is an early preview. Test it with one key and a document that contains no sensitive information.
+1. Download the **.dmg** file from [Unchatter releases](https://github.com/RusinovIG/unchatter/releases). The same file works on Apple Silicon and Intel Macs.
+2. Open the disk image and drag **Unchatter** into **Applications**.
+3. Eject the disk image and open **Unchatter** from **Applications**.
 
-## Download and verify
+## Enable filtering
 
-1. Open [Unchatter releases](https://github.com/RusinovIG/unchatter/releases). If there is no published DMG yet, [build from source](../README.md#run-locally).
-2. Download the universal DMG and `SHA256SUMS.txt` from the same release into one folder. For a test build from GitHub Actions, extract both files from the downloaded archive.
-3. In Terminal, open that folder and run `shasum -a 256 -c SHA256SUMS.txt`. Only continue if the DMG reports **OK**. A checksum checks file integrity and cannot establish the publisher's identity.
+Unchatter needs Accessibility access to detect and block accidental repeats while you type in other apps. It processes key presses [locally on your Mac](../PRIVACY.md).
 
-## Install
+1. In Unchatter, select **Open Accessibility settings**.
+2. Under **Privacy & Security → Accessibility**, turn on **Unchatter**. Reopen the app if prompted.
+3. Select the key that repeats, set the delay to **40 ms**, then choose **Add key**. Check that the status says **Active**.
 
-1. Quit any running copy of Unchatter. Open the DMG and drag **Unchatter** into **Applications**. Eject the disk image.
-2. Open **Applications → Unchatter**. The first builds are ad hoc signed and lack Apple notarization. If macOS blocks launch, leave system security settings in place and use a local source build or wait for a notarized release.
-3. Select **Open Accessibility settings**. Enable Unchatter under **Privacy & Security → Accessibility** only if you are comfortable with [system-wide keyboard access](../PRIVACY.md). Reopen the app if needed.
-4. Choose one problem key and select **Add key**. Start at 40 ms. Confirm **Active** and compare typing while active and paused. Increase the delay if accidental repeats persist. Decrease it if intentional double letters disappear.
+If accidental repeats still get through, increase the delay. If double letters disappear from words like “coffee”, decrease it.
 
 ## Using the menu bar
 

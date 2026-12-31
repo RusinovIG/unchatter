@@ -2,9 +2,9 @@
 
 Unchatter filters accidental double presses on macOS. Pick the keys that chatter and set a separate delay for each one.
 
-**Early preview.** Filtering is opt-in. The first builds are ad hoc signed and have no Apple notarization.
+**Alpha for macOS.** Filtering starts when you add your first key.
 
-[Installation guide](docs/install.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Development](CONTRIBUTING.md) · [Release testing](RELEASING.md)
+[Installation guide](docs/install.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Development](CONTRIBUTING.md)
 
 | Keyboard view | Searchable list |
 | --- | --- |
@@ -40,6 +40,8 @@ pnpm tauri dev
 If you use nvm, run `nvm use` before installing dependencies to select the Node.js version in `.nvmrc`.
 
 ## Development
+
+See the [release checklist](RELEASING.md) for packaging and testing macOS builds.
 
 The [Svelte 5 and TypeScript frontend](src/) uses Vite. [Tauri 2 and Rust](src-tauri/) provide the desktop window and native commands.
 
