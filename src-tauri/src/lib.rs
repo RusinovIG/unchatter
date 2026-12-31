@@ -28,6 +28,7 @@ struct Status {
     paused: bool,
     remaining: Option<u64>,
     blocked: u64,
+    stats: Option<std::collections::BTreeMap<u16, filter::Counts>>,
     label: &'static str,
 }
 
@@ -39,9 +40,15 @@ fn status(state: State<AppState>) -> Status {
         allowed,
         remaining: l.remaining(),
         paused: l.paused(),
+        stats: l.stats(),
         blocked: l.blocked.load(Relaxed),
         label: l.status(allowed),
     }
+}
+
+#[tauri::command]
+fn collect_stats(state: State<AppState>, enabled: bool) {
+    state.listener.collect_stats(enabled);
 }
 
 #[tauri::command]
@@ -185,6 +192,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             status,
             request_access,
+            collect_stats,
             set_pause,
             get_settings,
             save_settings,

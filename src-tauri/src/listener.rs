@@ -37,6 +37,14 @@ pub struct Listener {
 }
 
 impl Listener {
+    pub fn stats(&self) -> Option<std::collections::BTreeMap<u16, crate::filter::Counts>> {
+        self.filter.lock().unwrap().stats.clone()
+    }
+
+    pub fn collect_stats(&self, enabled: bool) {
+        self.filter.lock().unwrap().collect_stats(enabled);
+    }
+
     pub fn configure(&self, s: &Settings) {
         self.filter.lock().unwrap().configure(&s.delays);
         self.configured.store(!s.delays.is_empty(), Relaxed);

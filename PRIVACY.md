@@ -11,7 +11,7 @@ The native code reads physical key codes, press and release times, modifier flag
 ## What stays on your Mac
 
 - The app stores configured key codes and delays in `~/Library/Application Support/com.rusinovig.unchatter/settings.json`. These settings can reveal which keys you protect.
-- The blocked count and pause state reset on quit.
+- The blocked count and pause state reset on quit. Optional key statistics show aggregate press and block counts per configured key in settings. They stay in memory and clear on reset, disabling tracking or quitting. Removing a key clears its row.
 - If you enable **Launch at login**, the app registers a local login item. Disable it in settings before uninstalling.
 
 The desktop app has no analytics, account, cloud sync or automatic crash reporting. It does not transmit your keyboard data or settings. GitHub hosts the source, downloads and issue tracker. Anything you post to a public issue is public. Omit private text and identifying details from reports and screenshots.

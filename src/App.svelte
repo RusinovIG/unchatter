@@ -10,6 +10,7 @@
     label: string;
     allowed: boolean;
     blocked: number;
+    stats?: Record<number, { presses: number; blocked: number }> | null;
     paused: boolean;
     remaining?: number | null;
   };
@@ -26,6 +27,13 @@
   let error = $state("");
   let connectionError = $state("");
   let configured = $derived(keys.filter((code) => delays[code] !== undefined));
+
+  const rows = $derived(
+    configured.map((code) => ({
+      code,
+      count: status?.stats?.[code] ?? { presses: 0, blocked: 0 },
+    })),
+  );
 
   async function refresh() {
     if (!desktop) return;
@@ -193,6 +201,56 @@
         </button>
       {/each}
     </div>
+  {/if}
+  {#if status}
+    <details class="panel statistics">
+      <summary>Key statistics</summary>
+      <p>
+        Count presses for configured keys until you quit. Shortcuts and held repeats are excluded.
+        Turning this off clears the breakdown.
+      </p>
+      <div class="between">
+        <label class="row">
+          <input
+            type="checkbox"
+            checked={!!status.stats}
+            disabled={busy}
+            onchange={(e) => {
+              const enabled = e.currentTarget.checked;
+              e.currentTarget.checked = !enabled;
+              void run(() => invoke("collect_stats", { enabled }));
+            }}
+          />Track this session
+        </label>
+        {#if status.stats}
+          <button
+            disabled={busy}
+            onclick={() => run(() => invoke("collect_stats", { enabled: true }))}
+          >
+            Reset statistics
+          </button>
+        {/if}
+      </div>
+      {#if status.stats}
+        {#if configured.length}
+          <table>
+            <thead><tr><th>Key</th><th>Presses</th><th>Blocked</th><th>Block rate</th></tr></thead>
+            <tbody>
+              {#each rows as { code, count } (code)}
+                <tr>
+                  <th scope="row">{names[code]}</th><td>{count.presses}</td><td>
+                    {count.blocked}
+                  </td><td>
+                    {count.presses ? ((100 * count.blocked) / count.presses).toFixed(1) + "%" : "—"}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {:else}<p>Add a key to start counting.</p>{/if}
+        <p>The session total above includes blocks before tracking or reset.</p>
+      {/if}
+    </details>
   {/if}
   <footer>
     <label class="row">
