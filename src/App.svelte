@@ -6,13 +6,20 @@
   import KeyPicker from "./KeyPicker.svelte";
 
   type Settings = { delays: Record<number, number> };
-  type Status = { label: string; allowed: boolean; blocked: number; paused: boolean };
+  type Status = {
+    label: string;
+    allowed: boolean;
+    blocked: number;
+    paused: boolean;
+    remaining?: number | null;
+  };
 
   const desktop = isTauri();
   let status = $state<Status>();
   let delays = $state<Settings["delays"]>({});
   let selected = $state(49);
   let delay = $state<number | undefined>(40);
+  let minutes = $state<number | null>(null);
   let login = $state<boolean>();
   let ready = $state(!desktop);
   let busy = $state(false);
@@ -96,12 +103,29 @@
         {desktop ? (status?.label ?? "Connecting…") : "Browser preview · changes are temporary"}
       </strong>
       {#if status}
-        <button
-          disabled={busy || (!configured.length && !status.paused)}
-          onclick={() => run(() => invoke("toggle_pause"))}
-        >
-          {status.paused ? "Resume" : "Pause"}
-        </button>
+        <div class="row">
+          {#if !status.paused}
+            <select
+              aria-label="Pause duration"
+              bind:value={minutes}
+              disabled={busy || !configured.length}
+            >
+              <option value={null}>Until resumed</option>
+              {#each [5, 15, 60] as m (m)}<option value={m}>{m} min</option>{/each}
+            </select>
+          {:else if status.remaining}
+            <span>
+              {Math.floor(status.remaining / 60)}:{String(status.remaining % 60).padStart(2, "0")} left
+            </span>
+          {/if}
+          <button
+            disabled={busy || (!configured.length && !status.paused)}
+            onclick={() =>
+              run(() => invoke("set_pause", { minutes: status?.paused ? 0 : minutes }))}
+          >
+            {status.paused ? "Resume" : "Pause"}
+          </button>
+        </div>
       {/if}
     </div>
     {#if status && !status.allowed}
