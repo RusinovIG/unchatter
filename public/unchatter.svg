@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Unchatter</title>
+  <defs>
+    <linearGradient id="base" x2=".28" y2="1">
+      <stop stop-color="#177e79"/><stop offset="1" stop-color="#063638"/>
+    </linearGradient>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#80f6d5"/><stop offset="1" stop-color="#20c8b3"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#59b9aa"/><stop offset="1" stop-color="#03262a"/>
+    </linearGradient>
+  </defs>
+  <rect x="106" y="118" width="812" height="812" rx="184" fill="#00222b" opacity=".16"/>
+  <rect x="104" y="104" width="816" height="816" rx="182" fill="url(#base)" stroke="url(#rim)" stroke-width="8"/>
+  <rect x="191" y="215" width="642" height="618" rx="146" fill="#012e33"/>
+  <rect x="204" y="206" width="616" height="596" rx="136" fill="#07887f"/>
+  <rect x="214" y="204" width="596" height="520" rx="126" fill="url(#face)" stroke="#baffea" stroke-opacity=".6" stroke-width="6"/>
+  <path d="M377 341v145a135 135 0 0 0 270 0V341" fill="none" stroke="#053e42" stroke-width="83" stroke-linecap="round"/>
+  <path d="M457 753h110" stroke="#bcffee" stroke-width="18" stroke-linecap="round"/>
+</svg>
