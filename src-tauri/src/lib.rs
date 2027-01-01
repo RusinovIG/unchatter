@@ -26,6 +26,7 @@ struct AppState {
 struct Status {
     allowed: bool,
     paused: bool,
+    remaining: Option<u64>,
     blocked: u64,
     label: &'static str,
 }
@@ -36,7 +37,8 @@ fn status(state: State<AppState>) -> Status {
     let allowed = permission(false);
     Status {
         allowed,
-        paused: l.paused.load(Relaxed),
+        remaining: l.remaining(),
+        paused: l.paused(),
         blocked: l.blocked.load(Relaxed),
         label: l.status(allowed),
     }
@@ -54,8 +56,8 @@ fn request_access() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn toggle_pause(state: State<AppState>) {
-    state.listener.toggle();
+fn set_pause(state: State<AppState>, minutes: Option<u64>) -> Result<(), String> {
+    state.listener.set_pause(minutes)
 }
 
 #[tauri::command]
@@ -97,6 +99,16 @@ fn show_settings(app: &AppHandle) -> tauri::Result<()> {
 fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
     let summary = MenuItem::new(app, "Unchatter", false, None::<&str>)?;
     let pause = MenuItem::with_id(app, "pause", "Pause filtering", true, None::<&str>)?;
+    let timed = [5, 15, 60].map(|m| {
+        MenuItem::with_id(
+            app,
+            format!("pause-{m}"),
+            format!("Pause for {m} minutes"),
+            true,
+            None::<&str>,
+        )
+    });
+    let [five, fifteen, hour] = timed;
     let settings = MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
     let quit = MenuItem::with_id(app, "quit", "Quit Unchatter", true, Some("CmdOrCtrl+Q"))?;
     let menu = Menu::with_items(
@@ -104,6 +116,9 @@ fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
         &[
             &summary,
             &pause,
+            &five?,
+            &fifteen?,
+            &hour?,
             &settings,
             &PredefinedMenuItem::separator(app)?,
             &quit,
@@ -114,7 +129,15 @@ fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
         .menu(&menu)
         .tooltip("Unchatter")
         .on_menu_event(|app, event| match event.id.as_ref() {
-            "pause" => app.state::<AppState>().listener.toggle(),
+            "pause" => {
+                let l = &app.state::<AppState>().listener;
+                let _ = l.set_pause(l.paused().then_some(0));
+            }
+            id if id.starts_with("pause-") => {
+                if let Ok(m) = id[6..].parse() {
+                    let _ = app.state::<AppState>().listener.set_pause(Some(m));
+                }
+            }
             "settings" => {
                 if let Err(e) = show_settings(app) {
                     eprintln!("{e}");
@@ -127,16 +150,21 @@ fn setup_menu(app: &AppHandle, listener: Arc<Listener>) -> tauri::Result<()> {
     std::thread::spawn(move || {
         let mut previous = None;
         loop {
+            let minutes = listener.remaining().map(|s| s.div_ceil(60));
             let label = listener.status(permission(false));
             let count = listener.blocked.load(Relaxed);
-            if previous != Some((label, count)) {
-                let _ = summary.set_text(format!("{label} · {count} blocked"));
-                let _ = pause.set_text(if listener.paused.load(Relaxed) {
+            if previous != Some((label, count, minutes)) {
+                let label_text = match minutes {
+                    Some(m) if m > 0 => format!("Paused · {m} min left"),
+                    _ => label.into(),
+                };
+                let _ = summary.set_text(format!("{label_text} · {count} blocked"));
+                let _ = pause.set_text(if listener.paused() {
                     "Resume filtering"
                 } else {
                     "Pause filtering"
                 });
-                previous = Some((label, count));
+                previous = Some((label, count, minutes));
             }
             std::thread::sleep(Duration::from_secs(1));
         }
@@ -157,7 +185,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             status,
             request_access,
-            toggle_pause,
+            set_pause,
             get_settings,
             save_settings,
             launch_at_login

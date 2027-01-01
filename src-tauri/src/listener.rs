@@ -9,7 +9,7 @@ use std::{
         atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
     },
     thread,
-    time::Duration,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 unsafe extern "C" {
@@ -31,7 +31,7 @@ pub struct Listener {
     // This lock never covers file I/O, IPC or UI updates.
     filter: Mutex<Filter>,
     pub configured: AtomicBool,
-    pub paused: AtomicBool,
+    pause_until: AtomicU64,
     active: AtomicBool,
     pub blocked: AtomicU64,
 }
@@ -42,14 +42,56 @@ impl Listener {
         self.configured.store(!s.delays.is_empty(), Relaxed);
     }
 
-    pub fn toggle(&self) {
+    fn now() -> u64 {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs()
+    }
+
+    pub fn set_pause(&self, minutes: Option<u64>) -> Result<(), String> {
+        let deadline = match minutes {
+            None => u64::MAX,
+            Some(0) => 0,
+            Some(m @ (5 | 15 | 60)) => Self::now() + m * 60,
+            _ => return Err("Unsupported pause duration".into()),
+        };
         let mut filter = self.filter.lock().unwrap();
-        self.paused.fetch_xor(true, Relaxed);
         filter.reset();
+        self.pause_until.store(deadline, Relaxed);
+        Ok(())
+    }
+
+    pub fn remaining(&self) -> Option<u64> {
+        self.remaining_at(Self::now())
+    }
+
+    // Wall time includes sleep. Compare-and-swap protects a replacement timer.
+    fn remaining_at(&self, now: u64) -> Option<u64> {
+        loop {
+            let end = self.pause_until.load(Relaxed);
+            match end {
+                0 => return Some(0),
+                u64::MAX => return None,
+                _ if end > now => return Some(end - now),
+                _ if self
+                    .pause_until
+                    .compare_exchange(end, 0, Relaxed, Relaxed)
+                    .is_ok() =>
+                {
+                    return Some(0);
+                }
+                _ => continue,
+            }
+        }
+    }
+
+    pub fn paused(&self) -> bool {
+        self.pause_until.load(Relaxed) != 0
     }
 
     pub fn status(&self, allowed: bool) -> &'static str {
-        if self.paused.load(Relaxed) {
+        if self.paused() {
             "Paused"
         } else if !self.configured.load(Relaxed) {
             "No keys configured"
@@ -63,13 +105,13 @@ impl Listener {
     }
 
     fn enabled(&self) -> bool {
-        self.configured.load(Relaxed) && !self.paused.load(Relaxed)
+        self.configured.load(Relaxed) && !self.paused()
     }
 
     pub fn start(self: Arc<Self>) {
         thread::spawn(move || {
             loop {
-                if self.enabled() && permission(false) {
+                if self.remaining() == Some(0) && self.enabled() && permission(false) {
                     self.filter.lock().unwrap().reset();
                     // self remains alive across this synchronous call. The native
                     // run loop removes its source before returning to this thread.
@@ -110,6 +152,9 @@ extern "C" fn receive(
     let Ok(mut filter) = listener.filter.try_lock() else {
         return false;
     };
+    if listener.paused() {
+        return false;
+    }
     match filter.process(Event {
         code,
         ns,
@@ -130,6 +175,21 @@ extern "C" fn receive(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn timers_survive_sleep_and_can_be_replaced_or_cancelled() {
+        let l = Listener::default();
+        l.set_pause(Some(5)).unwrap();
+        let end = l.pause_until.load(Relaxed);
+        assert_eq!(l.remaining_at(end - 1), Some(1));
+        assert_eq!(l.remaining_at(end + 100), Some(0));
+        assert!(!l.paused());
+        l.set_pause(Some(15)).unwrap();
+        l.set_pause(None).unwrap();
+        assert_eq!(l.remaining_at(end + 9999), None);
+        assert!(l.set_pause(Some(3)).is_err());
+        l.set_pause(Some(0)).unwrap();
+        assert_eq!(l.remaining(), Some(0));
+    }
     #[test]
     fn pause_resets_history_and_bypasses_filter() {
         let l = Listener::default();
@@ -153,11 +213,11 @@ mod tests {
         assert!(!press(2, false));
         assert!(press(3, true));
         assert!(press(4, false));
-        l.toggle();
+        l.set_pause(None).unwrap();
         assert_eq!(l.status(true), "Paused");
         assert!(!press(5, true));
         assert!(!press(6, false));
-        l.toggle();
+        l.set_pause(Some(0)).unwrap();
         assert!(!press(7, true));
         assert_eq!(l.blocked.load(Relaxed), 1);
     }

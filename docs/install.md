@@ -16,6 +16,8 @@ If accidental repeats still get through, increase the delay. If double letters d
 
 ## Using the menu bar
 
+Pause for 5, 15 or 60 minutes from settings or the menu bar, or pause until you resume. Sleep counts toward the timer. Quitting clears any pause.
+
 Closing the window keeps the app running. Use the keyboard icon to open settings, pause or quit. Opening Unchatter again also brings back settings. Enable **Launch at login** only after installing in a permanent location.
 
 If the counter stays at zero, check that a key is configured, filtering is active and the correct app has permission. Avoid running multiple keyboard filters at once.

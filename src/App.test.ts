@@ -49,3 +49,31 @@ test("desktop keeps existing rules and shows save failures", async () => {
   expect(screen.queryByText("E · 40 ms")).toBeNull();
   expect(screen.getByText("Space · 50 ms")).toBeTruthy();
 });
+
+test("timed pause shows remaining time and can be cancelled", async () => {
+  vi.mocked(isTauri).mockReturnValue(true);
+  let minutes = 0;
+  vi.mocked(invoke).mockImplementation(async (command, args) => {
+    if (command === "get_settings") return { delays: { 49: 40 } };
+    if (command === "set_pause") minutes = (args as { minutes: number }).minutes;
+    if (command === "status")
+      return {
+        allowed: true,
+        paused: !!minutes,
+        label: minutes ? "Paused" : "Active",
+        blocked: 0,
+        remaining: minutes * 60,
+      };
+    return false;
+  });
+  render(App);
+  await screen.findByText("Active");
+  const duration = screen.getByLabelText("Pause duration");
+  await waitFor(() => expect(duration.hasAttribute("disabled")).toBe(false));
+  await fireEvent.change(duration, { target: { value: "5" } });
+  await click("Pause");
+  await screen.findByText("5:00 left");
+  await click("Resume");
+  await screen.findByText("Active");
+  expect(minutes).toBe(0);
+});

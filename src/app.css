@@ -81,6 +81,9 @@ p,
 .summary {
   margin: 18px 0 22px;
 }
+.summary .between {
+  flex-wrap: wrap;
+}
 .summary p {
   margin: 9px 0;
 }
@@ -97,6 +100,7 @@ p,
 .status.active::before {
   background: #15ad87;
 }
+select,
 button,
 input:not([type="checkbox"], [type="range"]),
 kbd {
