@@ -77,3 +77,32 @@ test("timed pause shows remaining time and can be cancelled", async () => {
   await screen.findByText("Active");
   expect(minutes).toBe(0);
 });
+
+test("statistics display the configured key's rate and reset independently", async () => {
+  vi.mocked(isTauri).mockReturnValue(true);
+  let stats: Record<number, { presses: number; blocked: number }> | null = null;
+  vi.mocked(invoke).mockImplementation(async (command, args) => {
+    if (command === "get_settings") return { delays: { 49: 40 } };
+    if (command === "collect_stats")
+      stats = (args as { enabled: boolean }).enabled
+        ? stats
+          ? {}
+          : { 49: { presses: 8, blocked: 2 } }
+        : null;
+    if (command === "status")
+      return { allowed: true, paused: false, label: "Active", blocked: 10, stats };
+    return false;
+  });
+  render(App);
+  await screen.findByText("Active");
+  await fireEvent.click(screen.getByText("Key statistics"));
+  const toggle = screen.getByLabelText("Track this session");
+  await waitFor(() => expect(toggle.hasAttribute("disabled")).toBe(false));
+  await fireEvent.click(toggle);
+  await screen.findByText("25.0%");
+  await click("Reset statistics");
+  await screen.findByText("—");
+  expect(screen.getByText("10")).toBeTruthy();
+  await fireEvent.click(toggle);
+  await waitFor(() => expect(screen.queryByRole("table")).toBeNull());
+});
