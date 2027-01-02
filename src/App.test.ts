@@ -123,8 +123,12 @@ test("calibration only measures the selected key and never saves automatically",
   }
   await tap(1, "KeyE");
   await screen.findByText(/0 \/ 12 single taps/);
-  for (let i = 0; i < 12; i++) await tap(i * 1000);
+  await tap(0);
+  await tap(255);
+  await screen.findByText(/2 \/ 12 single taps/);
+  for (let i = 2; i < 12; i++) await tap(i * 1000);
   await tap(11030);
+  await screen.findByText(/Possible repeat · 20 ms/);
   await click("Test double taps");
   for (let i = 12; i < 17; i++) {
     await tap(i * 1000);

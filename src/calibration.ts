@@ -30,6 +30,9 @@ export function position(code: number) {
   );
 }
 
+// Only classify gaps inside the default debounce window as possible chatter.
+// The 250 ms manual slider limit would also catch ordinary successive taps.
+export const chatterWindow = 40;
 export const singleTarget = 12;
 export const pairTarget = 5;
 export function start() {
@@ -47,11 +50,17 @@ export function start() {
 export type Sample = ReturnType<typeof start>;
 
 // Use the same release-to-press interval and accepted-release anchor as Rust.
-export function sample(s: Sample, time: number, down: boolean, pairs: boolean): Sample {
-  if (down === s.down || s.pairs >= pairTarget) return s;
+export function sample(
+  s: Sample,
+  time: number,
+  down: boolean,
+  pairs: boolean,
+  repeat = false,
+): Sample {
+  if (repeat || (!down && !s.down) || s.pairs >= pairTarget) return s;
   if (!down) return { ...s, down: false, release: s.anchor ? time : s.release };
-  const gap = s.release < 0 ? Infinity : time - s.release;
-  if (gap < 0) return start();
+  // A non-repeat keydown after a missing keyup is a fresh press.
+  const gap = s.down || s.release < 0 || time < s.release ? Infinity : time - s.release;
   if (pairs) {
     if (gap <= 350)
       return {
@@ -64,7 +73,7 @@ export function sample(s: Sample, time: number, down: boolean, pairs: boolean): 
       };
     return { ...s, down: true, anchor: true };
   }
-  if (gap < 250)
+  if (gap < chatterWindow)
     return {
       ...s,
       down: true,

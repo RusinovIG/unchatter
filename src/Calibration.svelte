@@ -29,9 +29,14 @@
       return;
     }
     e.preventDefault();
-    if (e.repeat) return;
-    hint = "";
-    data = sample(data, e.timeStamp, e.type === "keydown", pairs);
+    const next = sample(data, e.timeStamp, e.type === "keydown", pairs, e.repeat);
+    if (e.type === "keydown" && !e.repeat) {
+      hint =
+        next.repeats > data.repeats
+          ? "Possible repeat · " + Math.round(e.timeStamp - data.release) + " ms"
+          : "";
+    }
+    data = next;
   }
 </script>
 
@@ -47,7 +52,7 @@
     </p>
   {:else if done}
     <p>
-      {data.repeats} possible repeats · longest gap {Math.ceil(data.longest)} ms · fastest deliberate
+      {data.repeats} possible repeats · longest repeat gap {Math.ceil(data.longest)} ms · fastest deliberate
       pair {Math.floor(data.shortest)} ms
     </p>
     {#if result !== null}
