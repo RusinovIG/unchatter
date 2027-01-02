@@ -8,6 +8,8 @@ Unchatter uses Accessibility permission to intercept and suppress duplicate pres
 
 The native code reads physical key codes, press and release times, modifier flags and auto-repeat status. It keeps short-lived timing and press state for configured keys in memory. It does not record typed text, store a keystroke history, or send keyboard events to the settings window. The window receives an aggregate count of blocked presses for the current session.
 
+Calibration measures only the selected physical key in the focused test field. The timing summary is discarded when you leave calibration. A suggested delay is saved only when you add or update the key.
+
 ## What stays on your Mac
 
 - The app stores configured key codes and delays in `~/Library/Application Support/com.rusinovig.unchatter/settings.json`. These settings can reveal which keys you protect.

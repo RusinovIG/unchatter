@@ -106,3 +106,36 @@ test("statistics display the configured key's rate and reset independently", asy
   await fireEvent.click(toggle);
   await waitFor(() => expect(screen.queryByRole("table")).toBeNull());
 });
+
+test("calibration only measures the selected key and never saves automatically", async () => {
+  render(App);
+  await click("Calibrate");
+  const field = screen.getByLabelText("Calibration test field");
+  async function tap(time: number, code = "Space") {
+    for (const [type, timeStamp] of [
+      ["keydown", time],
+      ["keyup", time + 10],
+    ] as const) {
+      const event = new KeyboardEvent(type, { code, bubbles: true, cancelable: true });
+      Object.defineProperty(event, "timeStamp", { value: timeStamp });
+      await fireEvent(field, event);
+    }
+  }
+  await tap(1, "KeyE");
+  await screen.findByText(/0 \/ 12 single taps/);
+  await tap(0);
+  await tap(255);
+  await screen.findByText(/2 \/ 12 single taps/);
+  for (let i = 2; i < 12; i++) await tap(i * 1000);
+  await tap(11030);
+  await screen.findByText(/Possible repeat · 20 ms/);
+  await click("Test double taps");
+  for (let i = 12; i < 17; i++) {
+    await tap(i * 1000);
+    await tap(i * 1000 + 100);
+  }
+  await click("Use 25 ms");
+  expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("25");
+  expect(screen.getByText("Add key")).toBeTruthy();
+  expect(invoke).not.toHaveBeenCalled();
+});
