@@ -10,6 +10,14 @@
   type Status = {
     label: string;
     allowed: boolean;
+    updates?: {
+      current: string;
+      enabled: boolean;
+      automatic: boolean;
+      busy: boolean;
+      message: string;
+      available: string | null;
+    };
     blocked: number;
     stats?: Record<number, { presses: number; blocked: number }> | null;
     paused: boolean;
@@ -18,6 +26,7 @@
 
   const desktop = isTauri();
   let status = $state<Status>();
+  let updates = $derived(status?.updates);
   let delays = $state<Settings["delays"]>({});
   let calibrating = $state(false);
   let selected = $state(49);
@@ -275,6 +284,53 @@
         <p>The session total above includes blocks before tracking or reset.</p>
       {/if}
     </details>
+  {/if}
+  {#if updates}
+    <section class="panel updates" aria-label="Software updates">
+      <div class="between">
+        <h3>Unchatter {updates.current}</h3>
+        {#if updates.enabled}
+          <button
+            disabled={busy || updates.busy}
+            onclick={() => run(() => invoke("check_updates"))}
+          >
+            Check for updates
+          </button>
+        {/if}
+      </div>
+      {#if updates.enabled}
+        <label class="row">
+          <input
+            type="checkbox"
+            checked={updates.automatic}
+            disabled={busy || updates.busy}
+            onchange={(e) => {
+              const enabled = e.currentTarget.checked;
+              e.currentTarget.checked = !enabled;
+              void run(() => invoke("automatic_updates", { enabled }));
+            }}
+          />Check automatically at launch and daily
+        </label>
+        {#if updates.message}<p role="status">{updates.message}</p>{/if}
+        {#if updates.available}
+          <div class="between">
+            <strong>Version {updates.available} available</strong>
+            <button
+              class="primary"
+              disabled={busy || updates.busy}
+              onclick={() => {
+                const version = updates?.available;
+                if (version) void run(() => invoke("install_update", { version }));
+              }}
+            >
+              Install and restart
+            </button>
+          </div>
+        {/if}
+      {:else}
+        <p>In-app updates are unavailable in this build.</p>
+      {/if}
+    </section>
   {/if}
   <footer>
     <label class="row">

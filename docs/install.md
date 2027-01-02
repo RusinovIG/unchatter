@@ -26,6 +26,12 @@ Closing the window keeps the app running. Use the keyboard icon to open settings
 
 If the counter stays at zero, check that a key is configured, filtering is active and the correct app has permission. Avoid running multiple keyboard filters at once.
 
+## Update Unchatter
+
+In builds with updates enabled, open settings and choose **Check for updates**. You can turn off automatic checks and still check manually. Choose **Install and restart** when you are ready. Stable versions receive stable updates. Preview versions can also receive newer releases at the same or a more stable stage.
+
+If your copy has no updater, download a newer DMG, quit Unchatter and replace the app in Applications. Your key settings are stored separately.
+
 ## Uninstall
 
 Disable **Launch at login**, quit via the menu bar, revoke Accessibility access and move the application to the Trash. To clear saved delays, use Finder’s **Go → Go to Folder** to open `~/Library/Application Support/com.rusinovig.unchatter/` and remove `settings.json`.
